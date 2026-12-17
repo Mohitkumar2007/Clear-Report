@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+.venv
+.local
+.models
+private_uploads
+**/node_modules
+**/.npm-cache
+**/dist
+**/__pycache__
+**/.pytest_cache
+**/.playwright-browsers
+**/playwright-report
+**/test-results
+**/*.log
+.test-tmp

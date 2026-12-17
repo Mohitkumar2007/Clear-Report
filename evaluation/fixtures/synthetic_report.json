@@ -1,0 +1,13 @@
+{
+  "synthetic": true,
+  "fixture_id": "phase0-contract-only",
+  "workspace_id": "synthetic-workspace-a",
+  "patient_id": "synthetic-patient-a",
+  "document_id": "synthetic-document-a",
+  "document_version": 1,
+  "page_number": 1,
+  "raw_text": "SYNTHETIC TEST DOCUMENT — NOT A PATIENT RECORD\nExample analyte: 12.3 example-units; printed range 10.0–15.0.",
+  "exact_excerpt": "Example analyte: 12.3 example-units; printed range 10.0–15.0.",
+  "review_status": "not_reviewed",
+  "note": "Contract fixture only. No clinical interpretation or accuracy claim."
+}
