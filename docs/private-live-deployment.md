@@ -76,11 +76,12 @@ record and separate consents, then deleted that record and scoped test account.
 
 | Request | Observed result | Provider latency |
 | --- | --- | --- |
-| Groq report question | HTTP 200; answer passed deterministic source/citation checks | 1,520.9 ms |
-| Sarvam TTS | HTTP 200; 188,204 audio bytes | 1,450.7 ms |
-| Sarvam STT | HTTP 200; nonempty transcript | 1,359.3 ms |
+| Groq report question | HTTP 200; answer passed deterministic source/citation checks | 1,213.1 ms |
+| Groq spike follow-up | HTTP 200; one checked citation and comparison limitation | 1,327.2 ms |
+| Sarvam TTS | HTTP 200; 172,844 audio bytes | 891.9 ms |
+| Sarvam STT | HTTP 200; nonempty transcript | 673.8 ms |
 
-These are the second successful run's individual connectivity observations,
+These are the latest successful run's individual connectivity observations,
 not accuracy, pronunciation, load or service-level measurements. No real patient
 data was transmitted.
 `powershell -NoProfile -File scripts/windows/check-live.ps1` intentionally makes

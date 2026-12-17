@@ -139,6 +139,17 @@ async def run(audio_path: Path):
                 report['chat'] = {'http_status': answer.status_code,
                                   'answer_status': answer.json()['answer']['status'],
                                   'processing': answer.json().get('processing')}
+                groq.name = 'groq_followup'
+                with patch('app.services.rag.chat.GroqChatProvider', return_value=groq):
+                    followup = await client.post(f'/api/v1/conversations/{conversation_id}/messages',
+                        json={'question': 'So how is glucose spike', 'language': 'en-IN', 'mode': 'patient'})
+                followup.raise_for_status()
+                report['followup_chat'] = {
+                    'http_status': followup.status_code,
+                    'processing': followup.json().get('processing'),
+                    'comparison_limit_explained': 'comparable dated measurements' in followup.json()['answer']['answer'],
+                    'citation_count': len(followup.json()['answer']['citations']),
+                }
                 tts = await client.post(f'/api/v1/patients/{patient_id}/voice/synthesize', json={
                     'conversation_id': conversation_id, 'message_id': answer.json()['assistant_message_id'],
                     'language': 'en-IN'})
@@ -162,6 +173,8 @@ if __name__ == '__main__':
     (ROOT / '.local/live-provider-smoke.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
     print(json.dumps(result, indent=2))
     success = (result.get('chat', {}).get('processing', {}).get('provider') == 'groq'
+               and result.get('followup_chat', {}).get('comparison_limit_explained')
+               and result.get('followup_chat', {}).get('citation_count', 0) > 0
                and result.get('tts_api', {}).get('http_status') == 200
                and result.get('stt_api', {}).get('http_status') == 200
                and result.get('stt_api', {}).get('nonempty_transcript')

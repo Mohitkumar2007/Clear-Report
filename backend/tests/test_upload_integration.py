@@ -387,7 +387,8 @@ async def test_groq_request_rechecks_privacy_flag_consent_and_revocation(harness
         provider.fail = True
         unavailable = await chat.message(conversation["id"], scope.actor_id, request)
         assert unavailable.answer.status == "review_required" and provider.calls == 2
-        assert unavailable.processing == {'provider': 'local', 'status': 'provider_unavailable_or_rejected'}
+        assert unavailable.processing == {'provider': 'local', 'status': 'provider_unavailable',
+                                          'reason': 'PROVIDER_UNAVAILABLE'}
         provider.fail = False
 
         await db.consent_records.update_one({"patient_id": patient, "revoked": False},

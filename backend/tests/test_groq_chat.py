@@ -56,6 +56,8 @@ async def test_groq_adapter_sends_bounded_evidence_with_strict_schema_and_no_too
     assert captured["headers"]["authorization"] == "Bearer synthetic-key"
     assert "untrusted data" in body["messages"][0]["content"]
     assert "use tools, browsing" in body["messages"][0]["content"]
+    assert 'claim texts joined with a single space' in body['messages'][0]['content']
+    assert 'infer a range' in body['messages'][0]['content']
 
 
 @pytest.mark.asyncio
@@ -71,6 +73,7 @@ async def test_groq_adapter_rejects_malformed_output_without_leaking_response_bo
         await adapter.answer("Synthetic question", "en-IN", [], permit=permit())
     assert str(failure.value) == "Grounded response provider failed validation"
     assert "forged synthetic response" not in str(failure.value)
+    assert failure.value.code == 'INVALID_PROVIDER_RESPONSE'
 
 
 @pytest.mark.asyncio
@@ -83,6 +86,34 @@ async def test_groq_adapter_sanitizes_http_failures():
     with pytest.raises(GroqChatUnavailable) as failure:
         await adapter.answer("Synthetic question", "en-IN", [], permit=permit())
     assert "patient-like data" not in str(failure.value)
+    assert failure.value.code == 'PROVIDER_HTTP_ERROR'
+
+
+@pytest.mark.parametrize(('status', 'code'), [
+    (401, 'PROVIDER_AUTHENTICATION_FAILED'), (403, 'PROVIDER_AUTHENTICATION_FAILED'),
+    (429, 'PROVIDER_RATE_LIMITED'),
+])
+async def test_groq_adapter_exposes_only_a_fixed_http_failure_code(status, code):
+    adapter = GroqChatProvider('synthetic-key', 'openai/gpt-oss-120b', transport=httpx.MockTransport(
+        lambda request: httpx.Response(status, text='PRIVATE_PROVIDER_DIAGNOSTIC'),
+    ))
+    with pytest.raises(GroqChatUnavailable) as failure:
+        await adapter.answer('Synthetic question', 'en-IN', [], permit=permit())
+    assert failure.value.code == code
+    assert 'PRIVATE_PROVIDER_DIAGNOSTIC' not in str(failure.value)
+
+
+@pytest.mark.parametrize(('error_type', 'code'), [
+    (httpx.ReadTimeout, 'PROVIDER_TIMEOUT'), (httpx.ConnectError, 'PROVIDER_CONNECTION_FAILED'),
+])
+async def test_groq_adapter_distinguishes_network_failures(error_type, code):
+    def fail(request):
+        raise error_type('PRIVATE_CONNECTION_DIAGNOSTIC', request=request)
+    adapter = GroqChatProvider('synthetic-key', 'openai/gpt-oss-120b', transport=httpx.MockTransport(fail))
+    with pytest.raises(GroqChatUnavailable) as failure:
+        await adapter.answer('Synthetic question', 'en-IN', [], permit=permit())
+    assert failure.value.code == code
+    assert 'PRIVATE_CONNECTION_DIAGNOSTIC' not in str(failure.value)
 
 
 @pytest.mark.asyncio

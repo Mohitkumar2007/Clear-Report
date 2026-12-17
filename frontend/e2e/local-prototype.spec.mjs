@@ -61,6 +61,11 @@ test(`real local ${role} account, record, upload, extraction, search and source 
     await page.getByRole('button', { name: 'Ask about reports' }).click();
     await expect(page.locator('.message.assistant')).toHaveCount(3);
     await expect(page.locator('.message.assistant blockquote').last()).toContainText('7.2 mmol/L');
+    await page.getByLabel('Question', { exact: true }).fill('So how is glucose spike');
+    await page.getByRole('button', { name: 'Ask about reports' }).click();
+    await expect(page.locator('.message.assistant .message-text').last()).toContainText('comparable dated measurements');
+    await expect(page.locator('.message.assistant')).toHaveCount(4);
+    await expect(page.locator('.message.assistant blockquote').last()).toContainText('7.2 mmol/L');
     await page.screenshot({ path: 'test-results/redesign-conversation.png', fullPage: true });
     await page.getByRole('button', { name: 'View cited page 1' }).last().click();
     await expect(page.getByRole('heading', { name: 'Source page 1', exact: true })).toBeVisible();

@@ -63,6 +63,22 @@ def test_followup_resolves_one_analyte_but_not_ambiguous_context():
     assert resolve_followup('Is that normal?', []) == 'Is that normal?'
     assert resolve_followup('Is potassium normal?', ['Find glucose']) == 'Is potassium normal?'
     assert resolve_followup('Should I take it?', ['Find glucose']) == 'Should I take it?'
+    assert resolve_followup('Why is it spiking?', ['Find glucose']) == 'Why is it spiking? glucose'
+    assert resolve_followup('Is it rising?', ['Compare glucose and potassium']) == 'Is it rising?'
+
+
+@pytest.mark.parametrize('language', ['en-IN', 'kn-IN', 'hi-IN'])
+@pytest.mark.parametrize('question', ['So how is glucose spike', 'Is glucose rising?'])
+def test_trend_question_explains_comparison_limit_instead_of_repeating_a_value(language, question):
+    evidence, sources = fixture_rows()
+    answer, focused = local_report_answer(question, language, evidence, sources)
+    assert answer.answer != 'Glucose 7.2 mmol/L'
+    assert answer.status == 'review_required'
+    if language == 'en-IN':
+        assert 'can’t confirm' in answer.answer and 'comparable dated measurements' in answer.answer
+    assert answer.claims[0].text == 'Glucose 7.2 mmol/L'
+    assert focused[0]['text'] == 'Glucose 7.2 mmol/L'
+    assert validate_answer(answer, sources) == answer
 
 
 def test_review_required_quote_cannot_gain_an_unsupported_number():

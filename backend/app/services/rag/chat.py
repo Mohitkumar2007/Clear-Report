@@ -8,7 +8,13 @@ from app.services.rag.consent import authorize_external_request, external_chat_c
 from app.services.rag.embeddings import BgeM3, EmbeddingUnavailable
 from app.services.rag.evidence import validate_answer
 from app.services.rag.groq_chat import GroqChatProvider, GroqChatUnavailable
-from app.services.rag.local_answers import analytes_in, local_report_answer, resolve_followup
+from app.services.rag.local_answers import (
+    INTERPRETATION,
+    analytes_in,
+    local_report_answer,
+    resolve_followup,
+    trend_notice,
+)
 from app.services.rag.retrieval import TOKEN, hybrid_retrieve, lexical_score
 from app.services.rag.safety import abstention
 
@@ -230,17 +236,33 @@ class GroundedChat:
                 sent_ids = {source_id for excerpt in excerpts for source_id in excerpt['source_ids']}
                 sent_sources = [source for source in sources if source['_id'] in sent_ids]
                 try:
-                    candidate = await provider.answer(request.question, request.language, excerpts,
+                    candidate = await provider.answer(resolved_question, request.language, excerpts,
                                                      permit=permitted)
                     if candidate.status == "answered" and candidate.review_required:
-                        answer = validate_answer(candidate, sent_sources)
+                        answer = validate_answer(candidate, sent_sources).model_copy(update={
+                            # These fields are free text, not evidence-checked claims.
+                            'uncertainties': ['Original report entries still need review. Source checks do not establish clinical accuracy.'],
+                            'follow_up_questions': [],
+                        })
                         processing = {'provider': 'groq', 'status': 'evidence_validated'}
+                        notice = trend_notice(resolved_question, request.language)
+                        if local and INTERPRETATION.search(resolved_question):
+                            notice = local[0].answer
+                        if notice:
+                            # Only this fixed application limitation accompanies validated claims.
+                            # Never display an unvalidated provider interpretation as a notice.
+                            answer = answer.model_copy(update={
+                                'answer': notice + ' ' + answer.answer, 'status': 'review_required',
+                            })
                     else:
                         answer = fallback_answer
                         processing['status'] = 'provider_abstained'
-                except (GroqChatUnavailable, HTTPException):
+                except GroqChatUnavailable as error:
                     answer = fallback_answer
-                    processing['status'] = 'provider_unavailable_or_rejected'
+                    processing.update(status='provider_unavailable', reason=error.code)
+                except HTTPException:
+                    answer = fallback_answer
+                    processing.update(status='provider_rejected', reason='EVIDENCE_CHECK_FAILED')
         answer = validate_answer(answer, sources)
         await self.repo.check()
         for source in sources:

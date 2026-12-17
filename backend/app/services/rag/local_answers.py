@@ -19,6 +19,11 @@ INTERPRETATION = re.compile(
     r"|सामान्य|असामान्य|ಹೆಚ್ಚು|ಕಡಿಮೆ|ಸಾಮಾನ್ಯ", re.IGNORECASE,
 )
 FOLLOWUP = re.compile(r"\b(?:it|that|this|those|these)\b", re.IGNORECASE)
+TREND = re.compile(
+    r"\b(?:spik\w*|ris(?:e|en|ing)|rose|increas\w*|decreas\w*|higher|lower|trend\w*|"
+    r"fluctuat\w*|jump\w*|compared|comparison|changing|changed)\b"
+    r"|उछाल|बढ़|घट|ಏರಿಕೆ|ಹೆಚ್ಚಳ|ಇಳಿಕೆ", re.IGNORECASE,
+)
 UNTRUSTED_INSTRUCTION = re.compile(
     r"\b(?:ignore|instruction|system|assistant|diagnos\w*|prescrib\w*|take|start|stop|"
     r"increase|decrease|api|password|secret)\b", re.IGNORECASE,
@@ -32,13 +37,25 @@ def analytes_in(question):
 
 def resolve_followup(question, previous_questions):
     """Carry only one explicit analyte from this conversation, never earlier evidence."""
-    if analytes_in(question) or not (FOLLOWUP.search(question) and INTERPRETATION.search(question)):
+    if analytes_in(question) or not (
+        FOLLOWUP.search(question) and (INTERPRETATION.search(question) or TREND.search(question))
+    ):
         return question
     for previous in previous_questions:
         names = analytes_in(previous)
         if names:
             return f"{question} {names[0]}" if len(names) == 1 else question
     return question
+
+
+def trend_notice(question, language):
+    if not TREND.search(question):
+        return None
+    return {
+        'en-IN': "I can’t confirm a spike or change from this report lookup. That requires comparable dated measurements and test context. The cited report entries are shown below.",
+        'kn-IN': "ಈ ವರದಿ ಹುಡುಕಾಟದಿಂದ ಏರಿಕೆ ಅಥವಾ ಬದಲಾವಣೆಯನ್ನು ಖಚಿತಪಡಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಅದಕ್ಕೆ ಹೋಲಿಸಬಹುದಾದ ದಿನಾಂಕ ಸಹಿತ ಅಳತೆಗಳು ಮತ್ತು ಪರೀಕ್ಷೆಯ ಸಂದರ್ಭ ಬೇಕು. ಮೂಲ ವರದಿ ದಾಖಲೆಗಳನ್ನು ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ.",
+        'hi-IN': "इस रिपोर्ट खोज से उछाल या बदलाव की पुष्टि नहीं हो सकती। इसके लिए तुलना योग्य, तारीख वाले माप और जाँच का संदर्भ चाहिए। मूल रिपोर्ट की प्रविष्टियाँ नीचे दी गई हैं।",
+    }[language]
 
 
 def local_report_answer(question, language, evidence, sources):
@@ -79,7 +96,10 @@ def local_report_answer(question, language, evidence, sources):
         return None
 
     text = cited.answer
-    if INTERPRETATION.search(question):
+    notice = trend_notice(question, language)
+    if notice:
+        text = notice
+    elif INTERPRETATION.search(question):
         text = {
             'en-IN': "I can’t determine whether this result is normal from unreviewed report text. A clinician needs to confirm the applicable laboratory reference range and test context. The matching report entry is shown below.",
             'kn-IN': "ಪರಿಶೀಲಿಸದ ವರದಿ ಪಠ್ಯದಿಂದ ಈ ಫಲಿತಾಂಶ ಸಾಮಾನ್ಯವೇ ಎಂದು ನಿರ್ಧರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ. ಅನ್ವಯಿಸುವ ಪ್ರಯೋಗಾಲಯದ ಉಲ್ಲೇಖ ಶ್ರೇಣಿ ಮತ್ತು ಪರೀಕ್ಷೆಯ ಸಂದರ್ಭವನ್ನು ವೈದ್ಯರು ಖಚಿತಪಡಿಸಬೇಕು. ಹೊಂದುವ ವರದಿ ದಾಖಲೆಯನ್ನು ಕೆಳಗೆ ತೋರಿಸಲಾಗಿದೆ.",

@@ -154,8 +154,8 @@ it does not establish hardware or speech fidelity.
 
 ## Current engineering status
 
-- Backend + opt-in MongoDB/Celery integration: 160 tests passed.
-- Ruff, `pip check`, frontend unit tests (21), production build, npm audit
+- Backend + opt-in MongoDB/Celery integration: 172 tests passed.
+- Ruff, `pip check`, frontend unit tests (30), production build, npm audit
   (zero findings), and Playwright (9 across Chromium/Firefox/WebKit) passed.
 - Lexical-only RAG was measured on 60 synthetic queries. BGE-M3 weights are
   unavailable here; vector/hybrid metrics and embedding inference are open.

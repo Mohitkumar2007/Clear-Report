@@ -61,10 +61,25 @@ paraphrases close to source wording, preserve numbers, units and negation, and
 make no inference. If no excerpt directly supports the answer, abstain with
 insufficient_evidence.
 Use the requested language for non-quoted text. Set review_required=true."""
+SYSTEM_PROMPT += """
+The answer field MUST equal the claim texts joined with a single space, in
+their original order. Do not add an introduction, citation markers, conclusion
+or interpretation outside the claims. Every claim must be supported by its
+specific cited excerpt; do not combine unrelated measurements.
+When a relevant result is available but a requested spike, cause or clinical
+classification is not stated in the excerpts, quote only that result as an
+answered claim. Do not assert a spike, infer a range, or infer fasting status.
+The application will explain its comparison/interpretation limitations.
+If no relevant result is supported, return insufficient_evidence.
+"""
 
 
 class GroqChatUnavailable(RuntimeError):
     """Generic provider failure that never includes remote response content."""
+
+    def __init__(self, message, code='PROVIDER_UNAVAILABLE'):
+        super().__init__(message)
+        self.code = code
 
 
 class GroqChatProvider:
@@ -126,6 +141,15 @@ class GroqChatProvider:
             if answer.language != language:
                 raise ValueError("Provider language did not match the request")
             return answer
-        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError,
+        except httpx.TimeoutException as error:
+            raise GroqChatUnavailable('Grounded response provider timed out', 'PROVIDER_TIMEOUT') from error
+        except httpx.HTTPStatusError as error:
+            status = error.response.status_code
+            code = ('PROVIDER_AUTHENTICATION_FAILED' if status in {401, 403}
+                    else 'PROVIDER_RATE_LIMITED' if status == 429 else 'PROVIDER_HTTP_ERROR')
+            raise GroqChatUnavailable('Grounded response provider is unavailable', code) from error
+        except httpx.HTTPError as error:
+            raise GroqChatUnavailable('Grounded response provider is unreachable', 'PROVIDER_CONNECTION_FAILED') from error
+        except (KeyError, IndexError, TypeError, ValueError,
                 json.JSONDecodeError, ValidationError) as error:
-            raise GroqChatUnavailable("Grounded response provider failed validation") from error
+            raise GroqChatUnavailable("Grounded response provider failed validation", 'INVALID_PROVIDER_RESPONSE') from error
