@@ -201,8 +201,8 @@ class GroundedChat:
         elif evidence and answer.status == "review_required":
             text = {
                 "en-IN": "I found matching original report text. Read the excerpts below and open the cited page to check the details. This response presents source excerpts for review.",
-                "kn-IN": "ಹೊಂದುವ ಮೂಲ ವರದಿ ಪಠ್ಯ ಸಿಕ್ಕಿದೆ. ಕೆಳಗಿನ ಪಠ್ಯವನ್ನು ಓದಿ ಮತ್ತು ಮೂಲ ಪುಟವನ್ನು ಪರಿಶೀಲಿಸಿ. AI ವಿವರಣೆ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ.",
-                "hi-IN": "मिलता हुआ मूल रिपोर्ट पाठ मिला है। नीचे दिए अंश पढ़ें और मूल पृष्ठ जाँचें। AI व्याख्या बंद है।",
+                "kn-IN": "ಹೊಂದುವ ಮೂಲ ವರದಿ ಪಠ್ಯ ಸಿಕ್ಕಿದೆ. ಕೆಳಗಿನ ಪಠ್ಯವನ್ನು ಓದಿ ಮತ್ತು ಮೂಲ ಪುಟವನ್ನು ಪರಿಶೀಲಿಸಿ. ಈ ಉತ್ತರವು ಪರಿಶೀಲನೆಗಾಗಿ ಮೂಲ ಪಠ್ಯವನ್ನು ತೋರಿಸುತ್ತದೆ.",
+                "hi-IN": "मिलता हुआ मूल रिपोर्ट पाठ मिला है। नीचे दिए अंश पढ़ें और मूल पृष्ठ जाँचें। यह उत्तर समीक्षा के लिए मूल अंश प्रस्तुत करता है।",
             }[request.language]
             answer = answer.model_copy(update={"answer": text})
         provider_enabled = (
