@@ -1,16 +1,18 @@
 # External AI provider privacy approval checklist
 
-**Runtime activation is pending approval references.** The owner stated that
-provider reviews are complete and selected private Windows operation; the
-approval reference and eligible data class have not yet been supplied. External
-flags remain false. Do not infer that the checklist below has been independently
-verified from that declaration. See `private-live-deployment.md`.
+**Local synthetic live testing is activated by owner attestation.** The owner
+stated that provider reviews were complete, selected private Windows operation
+and explicitly instructed activation. The project-chat declaration dated
+17 December 2026 is recorded as the local operator reference for synthetic
+Groq and Sarvam testing. Published defaults remain off. The declaration does
+not independently verify any checklist item below or approve real patient data.
+See `private-live-deployment.md` for the limited activation and live check.
 
 This checklist
 is a gate for future owner/legal/privacy/security review; completing a software
 checkbox or setting `PROVIDER_PRIVACY_APPROVED=true` does not create approval.
-Continue to use synthetic data and mocked providers until all applicable items
-are reviewed, evidenced and explicitly approved by the accountable owner.
+Continue to use synthetic data only. Mocked providers remain the default;
+explicitly activated synthetic testing does not approve clinical use.
 
 ## Provider and contract
 
@@ -57,6 +59,8 @@ are reviewed, evidenced and explicitly approved by the accountable owner.
   class, provider/model, purpose and approval date. Keep a rollback owner and
   immediate disable procedure.
 
-Until approval is documented, keep `GROQ_CHAT_ENABLED=false` and
-`PROVIDER_PRIVACY_APPROVED=false`; do not use identifiable patient records for
-provider tests or evaluation.
+On new installations keep `GROQ_CHAT_ENABLED=false` and
+`PROVIDER_PRIVACY_APPROVED=false` until the accountable operator explicitly
+authorizes the permitted synthetic trial and records its reference. Do not use
+identifiable patient records for provider tests or evaluation. Real-data release
+requires independent evidence and the applicable privacy/clinical approvals.

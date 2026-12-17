@@ -211,3 +211,20 @@ quality.
 These software tests do not establish transcription accuracy, speech fidelity,
 medical accuracy or production clinical readiness. Phase 6 requires separate
 owner approval.
+
+## Subsequent controlled live integration - 17 December 2026
+
+The earlier disabled-provider and Phase 6-not-started statements describe the
+5.2 checkpoint. Phase 6 was subsequently authorized. The owner later declared
+completed provider reviews and explicitly instructed private live activation.
+The chat declaration is recorded as the operator reference for synthetic
+testing only; published defaults remain mocked. Per-record, provider-specific
+revocable consent remains mandatory.
+
+Two live synthetic smoke runs succeeded with the configured Sarvam models;
+the final run returned HTTP 200 for STT (nonempty transcript) and TTS (188,204
+WAV bytes). The clip was generated offline, and temporary audio and test-owned
+records were deleted. No genuine transcription accuracy, pronunciation,
+multilingual speech fidelity or real microphone compatibility is established.
+Phase 5 acceptance remains open. See `private-runtime-verification.md` and
+`private-live-deployment.md` for exact current results and restrictions.

@@ -370,6 +370,7 @@ async def test_groq_request_rechecks_privacy_flag_consent_and_revocation(harness
 
         blocked = await chat.message(conversation["id"], scope.actor_id, request)
         assert blocked.answer.status == "review_required" and provider.calls == 0
+        assert blocked.processing == {'provider': 'local', 'status': 'local_lookup'}
 
         app.state.settings.provider_privacy_approved = True
         consent_path = f"/api/v1/patients/{patient}/consents/groq-chat"
@@ -380,15 +381,20 @@ async def test_groq_request_rechecks_privacy_flag_consent_and_revocation(harness
         assert consent.status_code == 201, consent.text
         allowed = await chat.message(conversation["id"], scope.actor_id, request)
         assert allowed.answer.status == "answered" and provider.calls == 1
+        assert allowed.processing == {'provider': 'groq', 'status': 'evidence_validated'}
+        saved = await db.messages.find_one({'_id': str(allowed.assistant_message_id)})
+        assert saved['payload']['processing'] == allowed.processing
         provider.fail = True
         unavailable = await chat.message(conversation["id"], scope.actor_id, request)
         assert unavailable.answer.status == "review_required" and provider.calls == 2
+        assert unavailable.processing == {'provider': 'local', 'status': 'provider_unavailable_or_rejected'}
         provider.fail = False
 
         await db.consent_records.update_one({"patient_id": patient, "revoked": False},
                                             {"$set": {"expires_at": now() - timedelta(seconds=1)}})
         expired = await chat.message(conversation["id"], scope.actor_id, request)
         assert expired.answer.status == "review_required" and provider.calls == 2
+        assert expired.processing['status'] == 'consent_required'
         renewed = await owner.post(consent_path, json={"accepted": True, "policy_version": POLICY_VERSION})
         assert renewed.status_code == 201
         allowed_again = await chat.message(conversation["id"], scope.actor_id, request)
@@ -425,6 +431,7 @@ async def test_groq_request_rechecks_privacy_flag_consent_and_revocation(harness
         assert (await owner.delete(consent_path)).status_code == 204
         revoked = await chat.message(conversation["id"], scope.actor_id, request)
         assert revoked.answer.status == "review_required" and provider.calls == 4
+        assert revoked.processing == {'provider': 'local', 'status': 'consent_required'}
     finally:
         await owner.aclose()
         await clinician.aclose()

@@ -83,8 +83,9 @@ concurrency and live Celery dispatch were not measured.
    review workflows. Dashboard E2E does not satisfy these gates.
 3. **Phase 5 remains open:** conduct the documented human voice fidelity review
    with synthetic prompts and test actual browser permission/codec/playback
-   behavior where hardware is available. Provider privacy approval is absent;
-   no live Sarvam calls or accuracy claims.
+   behavior where hardware is available. Local synthetic live calls now succeed
+   under the owner's recorded project-chat attestation; independent approval
+   evidence, human fidelity review and clinical accuracy remain unestablished.
 4. Run a Python vulnerability scan when an approved tool/database is available,
    address findings, and conduct independent security assessment.
 5. Improve benchmarks with repeat runs, representative fixtures and measured

@@ -21,9 +21,10 @@ def prepare():
     candidates = set()
     for name in roots:
         for path in (ROOT / name).rglob('*'):
-            if path.is_file() and not any(part in {'__pycache__', '.pytest_cache', '.ruff_cache'} for part in path.parts):
-                if path.suffix.lower() in {'.py', '.tsx', '.ts', '.css', '.mjs', '.js', '.md', '.json', '.csv', '.ps1', '.txt'}:
-                    candidates.add(path)
+            if (path.is_file()
+                    and not any(part in {'__pycache__', '.pytest_cache', '.ruff_cache'} for part in path.parts)
+                    and path.suffix.lower() in {'.py', '.tsx', '.ts', '.css', '.mjs', '.js', '.md', '.json', '.csv', '.ps1', '.txt'}):
+                candidates.add(path)
     named = ['.gitignore', '.dockerignore', '.env.example', 'README.md', 'project.md',
              'ClearReport_Project_Plan.md', 'docker-compose.yml', 'backend/Dockerfile',
              'backend/pyproject.toml', 'backend/requirements.lock', 'frontend/Dockerfile',

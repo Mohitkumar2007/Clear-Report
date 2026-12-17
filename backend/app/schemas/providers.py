@@ -94,6 +94,7 @@ class ConversationResponse(Contract):
     answer: Answer
     retrieved_evidence: list[dict] = Field(default_factory=list)
     assistant_message_id: UUID
+    processing: dict[str, str] = Field(default_factory=dict)
 
 
 class SpeechProvider(Protocol):

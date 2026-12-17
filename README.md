@@ -11,9 +11,10 @@ acceptance and Phase 5 voice acceptance remain open.
 
 The [simplified prototype workspace](docs/prototype-workspace.md) provides chat,
 report upload, original-page viewing and local text search in one workspace.
-Start with `tools\run.exe`, open http://127.0.0.1:5173, create a synthetic patient
+Start with `tools\run.exe`, open http://127.0.0.1:8000, create a synthetic patient
 record and upload `demo/synthetic-demo-report.pdf`. Matching text can be read
-without BGE weights; AI interpretation remains off.
+without BGE weights. Approved synthetic live mode supports source-checked Groq
+answers and Sarvam voice after separate record consent; see the private setup guide.
 **Synthetic local development only.** External AI and local BGE embeddings are
 disabled by default. Answers remain review-required and are not clinically
 validated. No real patient processing is enabled.
@@ -159,10 +160,11 @@ it does not establish hardware or speech fidelity.
 - Lexical-only RAG was measured on 60 synthetic queries. BGE-M3 weights are
   unavailable here; vector/hybrid metrics and embedding inference are open.
 - Native PDF integration reaches a review-required state. Local text search can
-  show cited original passages without BGE. OCR, structured extraction and AI
-  interpretation remain unavailable; absent evidence causes abstention.
-- Provider flags remain off; synthetic-only mode is a hard gate. No real patient
-  data, live provider traffic or clinical use is authorized.
+  show cited original passages without BGE. OCR and structured extraction remain
+  unavailable; absent evidence causes abstention.
+- Published provider flags remain off; synthetic-only mode is a hard gate.
+  The owner's private installation now permits synthetic live Groq/Sarvam testing
+  after record consent. Real patient data and clinical use remain blocked.
 
 See [`docs/release-readiness.md`](docs/release-readiness.md) for blockers and
 [`docs/evaluation-report.md`](docs/evaluation-report.md) for measurements. Passing

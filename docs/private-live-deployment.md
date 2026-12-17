@@ -1,10 +1,12 @@
 # Private Windows runtime and controlled live providers
 
-The owner requested private operation on this Windows computer and stated that
-provider privacy reviews are completed. **The approval reference and permitted
-data class have not yet been supplied.** Installed keys are backend-only; their
-values are not printed or published. Actual live configuration remains off until
-the references are recorded. This build continues to reject real-data mode.
+The owner requested private operation on this Windows computer, stated that
+provider privacy reviews were completed, and explicitly instructed activation.
+On 17 December 2026 the local configuration recorded that project-chat owner
+attestation as the operator reference for **synthetic live testing only**.
+Groq chat and Sarvam STT/TTS are enabled locally; published defaults remain off.
+This is an owner declaration, not independently verified contractual or clinical
+approval. Installed keys remain backend-only. This build rejects real-data mode.
 
 ## Run privately
 
@@ -38,11 +40,11 @@ address or expose the port publicly. It is not an HTTPS/multi-user server profil
 This checks Mongo/schema, frontend build, credential presence and approval gates.
 It reports booleans, never secret values, and makes no provider calls.
 
-## Explicit activation after approval references are provided
+## Explicit activation on another installation
 
 Keep `GROQ_API_KEY` and `SARVAM_API_KEY` in the ignored backend `.env`. Do not put
 keys in frontend code, Git, screenshots, issue text or chat. After the accountable
-owner supplies real approval references for the intended synthetic trial:
+owner supplies accountable approval references for the intended synthetic trial:
 
 ```powershell
 .\.venv\Scripts\python.exe backend/scripts/configure_live.py --groq-approval "YOUR-GROQ-APPROVAL-REFERENCE" --sarvam-approval "YOUR-SARVAM-APPROVAL-REFERENCE"
@@ -60,6 +62,34 @@ revoke each independently. Immediately before a call, the backend rechecks
 access, active/current sources, operator gates, synthetic record marker and the
 relevant unexpired consent. Consent cannot retract an already-dispatched request.
 Older records missing the server marker do not qualify for live requests.
+
+The conversation identifies successful Groq responses separately from local
+lookups. Missing consent, provider failure, abstention and unsupported provider
+output use a labeled local fallback. Turning a flag on never guarantees that a
+particular response came from an external model.
+
+## Live synthetic check on this computer
+
+The explicit live check on 17 December 2026 used a generated fictional PDF and
+an offline computer-generated English WAV clip. It created its own account,
+record and separate consents, then deleted that record and scoped test account.
+
+| Request | Observed result | Provider latency |
+| --- | --- | --- |
+| Groq report question | HTTP 200; answer passed deterministic source/citation checks | 1,520.9 ms |
+| Sarvam TTS | HTTP 200; 188,204 audio bytes | 1,450.7 ms |
+| Sarvam STT | HTTP 200; nonempty transcript | 1,359.3 ms |
+
+These are the second successful run's individual connectivity observations,
+not accuracy, pronunciation, load or service-level measurements. No real patient
+data was transmitted.
+`powershell -NoProfile -File scripts/windows/check-live.ps1` intentionally makes
+live requests and requires explicit provider activation. It generates the
+fictional English clip offline with Windows System.Speech and removes that
+temporary WAV in a finally block. It refuses to overwrite an existing clip.
+It is excluded from the automated test suite and exits nonzero if a provider
+check fails. Its metadata report contains no report text, transcript, audio or
+credentials. Human voice and pronunciation testing remain separate work.
 
 To disable all external processing:
 

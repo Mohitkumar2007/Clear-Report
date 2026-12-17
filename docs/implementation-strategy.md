@@ -103,7 +103,11 @@ Lexical-only evaluation ran on 60 synthetic queries. BGE vector and hybrid
 metrics, model inference latency, OCR, real browser media behavior, human voice
 fidelity review, independent security review, and clinical accuracy are not
 established. Phase 3, Phase 4 and Phase 5 acceptance remain open. Phase 6 does
-not authorize public deployment, real records, or live external providers. See
+not authorize public deployment or real records. A subsequent explicit owner
+instruction activated private synthetic-only Groq and Sarvam trials with
+per-record consent. The live smoke check returned a source-checked answer,
+speech audio and a nonempty transcript; it does not establish clinical accuracy.
+See `private-live-deployment.md` and `private-runtime-verification.md`, plus
 `phase-6.md`, `evaluation-report.md` and `release-readiness.md`.
 
 ## Dependencies and known gaps (Phase 0 baseline)

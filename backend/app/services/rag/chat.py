@@ -200,7 +200,7 @@ class GroundedChat:
             answer, evidence = local
         elif evidence and answer.status == "review_required":
             text = {
-                "en-IN": "I found matching original report text. Read the excerpts below and open the cited page to check the details. AI interpretation is disabled.",
+                "en-IN": "I found matching original report text. Read the excerpts below and open the cited page to check the details. This response presents source excerpts for review.",
                 "kn-IN": "ಹೊಂದುವ ಮೂಲ ವರದಿ ಪಠ್ಯ ಸಿಕ್ಕಿದೆ. ಕೆಳಗಿನ ಪಠ್ಯವನ್ನು ಓದಿ ಮತ್ತು ಮೂಲ ಪುಟವನ್ನು ಪರಿಶೀಲಿಸಿ. AI ವಿವರಣೆ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ.",
                 "hi-IN": "मिलता हुआ मूल रिपोर्ट पाठ मिला है। नीचे दिए अंश पढ़ें और मूल पृष्ठ जाँचें। AI व्याख्या बंद है।",
             }[request.language]
@@ -210,7 +210,9 @@ class GroundedChat:
             and answer.status != "unsupported_request"
         )
         fallback_answer = answer
+        processing = {'provider': 'local', 'status': 'local_lookup'}
         if provider_enabled:
+            processing['status'] = 'consent_required'
             try:
                 permitted = await authorize_external_request(
                     self.db, self.scope, owner_id, sources, self.settings, conversation_id,
@@ -232,10 +234,13 @@ class GroundedChat:
                                                      permit=permitted)
                     if candidate.status == "answered" and candidate.review_required:
                         answer = validate_answer(candidate, sent_sources)
+                        processing = {'provider': 'groq', 'status': 'evidence_validated'}
                     else:
                         answer = fallback_answer
+                        processing['status'] = 'provider_abstained'
                 except (GroqChatUnavailable, HTTPException):
                     answer = fallback_answer
+                    processing['status'] = 'provider_unavailable_or_rejected'
         answer = validate_answer(answer, sources)
         await self.repo.check()
         for source in sources:
@@ -253,8 +258,8 @@ class GroundedChat:
         await self.db.messages.insert_one({
             "_id": assistant_message_id, **self.scope.filter(), "conversation_id": conversation_id,
             "owner_id": owner_id, "role": "assistant", "payload": {
-                "answer": answer.model_dump(), "retrieved_evidence": evidence,
+                "answer": answer.model_dump(), "retrieved_evidence": evidence, 'processing': processing,
             }, "created_at": moment,
         })
         return ConversationResponse(answer=answer, retrieved_evidence=evidence,
-                                    assistant_message_id=assistant_message_id)
+                                    assistant_message_id=assistant_message_id, processing=processing)

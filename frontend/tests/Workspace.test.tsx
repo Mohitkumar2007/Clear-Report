@@ -173,7 +173,7 @@ it('loads scoped conversation history and opens the answer citation source', asy
     if (path === '/patients/p/conversations') return { items: [{ id:'c1', mode:'patient', created_at:'2026-12-16T00:00:00Z' }] };
     if (path === '/conversations/c1/messages') return { items: [
       { id:'m1', role:'user', payload:{ question:'What does this report say?' } },
-      { id:'m2', role:'assistant', payload:{ answer:{ answer:'The synthetic report states a value.', status:'answered', uncertainties:[], citations:[{source_id:'s1',page:1}] }, retrieved_evidence:[{document_id:'d1',page:1,text:'Synthetic evidence excerpt',source_ids:['s1'],review_status:'review_required'}] } },
+      { id:'m2', role:'assistant', payload:{ processing:{provider:'groq',status:'evidence_validated'}, answer:{ answer:'The synthetic report states a value.', status:'answered', uncertainties:[], citations:[{source_id:'s1',page:1}] }, retrieved_evidence:[{document_id:'d1',page:1,text:'Synthetic evidence excerpt',source_ids:['s1'],review_status:'review_required'}] } },
     ] };
     if (path === '/patients/p/consents/groq-chat') return { granted:false, policy_version:'test', expires_at:null, external_processing_enabled:false };
     if (path === '/patients/p/consents/sarvam-stt' || path === '/patients/p/consents/sarvam-tts') return { granted:false, policy_version:'test', expires_at:null, external_processing_enabled:false };
@@ -185,6 +185,7 @@ it('loads scoped conversation history and opens the answer citation source', asy
   fireEvent.change(await screen.findByLabelText('Patient record'), { target:{ value:'p' } });
   expect(await screen.findByText('What does this report say?')).toBeInTheDocument();
   expect(screen.getByText('The synthetic report states a value.')).toBeInTheDocument();
+  expect(screen.getByText('Groq response with checked source citations')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name:'View cited page 1' }));
   expect(await screen.findByText('Synthetic evidence excerpt')).toBeInTheDocument();
 });
@@ -201,6 +202,7 @@ it('completes a mocked voice question through transcript confirmation, RAG and p
     if (path === '/patients/p/consents/sarvam-stt' || path === '/patients/p/consents/sarvam-tts') return { granted:false, policy_version:'synthetic-policy', expires_at:null, external_processing_enabled:false };
     if (path.includes('/voice/transcribe')) return { transcript:'Synthetic question: glucose was 7.2 mmol/L?', status:'mocked' };
     if (path === '/conversations/synthetic-conversation/messages') return {
+      processing:{provider:'local',status:'provider_unavailable_or_rejected'},
       answer:{answer:'The synthetic report shows glucose 7.2 mmol/L.',status:'answered',language:'kn-IN',uncertainties:[],citations:[]},
       retrieved_evidence:[],assistant_message_id:'synthetic-assistant-message',
     };
@@ -230,6 +232,7 @@ it('completes a mocked voice question through transcript confirmation, RAG and p
   fireEvent.click(confirm);
   fireEvent.click(confirm);
   expect(await screen.findByText('The synthetic report shows glucose 7.2 mmol/L.')).toBeInTheDocument();
+  expect(screen.getByText('Local fallback: external AI was unavailable or its answer could not be supported')).toBeInTheDocument();
   await waitFor(()=>expect(fetchMock).toHaveBeenCalledWith('/api/v1/patients/p/voice/synthesize',expect.objectContaining({method:'POST'})));
   const chatCall=vi.mocked(api).mock.calls.find(([path])=>path==='/conversations/synthetic-conversation/messages');
   expect(vi.mocked(api).mock.calls.filter(([path])=>path==='/conversations/synthetic-conversation/messages')).toHaveLength(1);
