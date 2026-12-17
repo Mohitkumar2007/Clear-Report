@@ -118,12 +118,14 @@ test('synthetic patient dashboard, source viewer and multilingual mocked voice c
   await installSyntheticApi(page);
   await installMockMicrophone(page);
   await signInAndSelectPatient(page);
+  await page.screenshot({ path: 'test-results/dark-conversation.png', fullPage: true });
 
   await page.getByRole('button', { name: 'Overview', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Your report overview' })).toBeVisible();
   await expect(page.getByText(/Your reports and source-linked measurements/)).toBeVisible();
   await expect(page.getByText('Glucose', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('img', { name: /Glucose history/ })).toBeVisible();
+  await page.screenshot({ path: 'test-results/dark-dashboard.png', fullPage: true });
   await page.getByLabel('Search measurements').fill('glucose');
   await expect(page.getByRole('row', { name: /Glucose/ }).first()).toBeVisible();
   await page.getByRole('button', { name: /^Reports/ }).click();

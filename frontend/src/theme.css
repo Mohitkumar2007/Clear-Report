@@ -1,0 +1,119 @@
+/* Soft slate surfaces, mint accents and readable source text. */
+:root {
+  color-scheme: dark;
+  --canvas: #18232b;
+  --surface: #22313b;
+  --raised: #2a3b46;
+  --well: #1c2a33;
+  --text: #edf2f3;
+  --muted: #b1c1c5;
+  --accent: #a0d9c7;
+  --green: #32765e;
+  --line: #40545e;
+  --soft: #2a403f;
+  --warning-bg: #39352c;
+  --warning-line: #786747;
+  --warning-text: #f0d29b;
+  color: var(--text);
+  background: var(--canvas);
+}
+
+body, .app-root { background: var(--canvas); color: var(--text); }
+.app-header, .app-footer, .workspace-sidebar { background: #1d2b34; }
+.conversation-card, .report-rail, .auth-card, .welcome-preview,
+.onboarding-card, .new-record-panel, .report-library, .source-viewer,
+.settings-page { background: var(--surface); border-color: var(--line); }
+.auth-card, .welcome-preview { box-shadow: 0 16px 50px #080e1426; }
+
+button { background: var(--green); }
+button:hover, .primary:hover, .send-button:hover { background: #3b896e; }
+button:disabled { opacity: .58; }
+:focus-visible { outline-color: var(--accent); }
+::selection { background: #4a756b; color: #fff; }
+label, .checkbox-label { color: var(--muted); }
+input:not([type=checkbox]), select, textarea {
+  background: var(--well); color: var(--text); border-color: var(--line);
+}
+input:not([type=checkbox]):focus, textarea:focus, select:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 3px #a0d9c71a;
+}
+input::placeholder, textarea::placeholder { color: #9cafb5; opacity: 1; }
+input[type=checkbox] { accent-color: #72baa1; }
+input[type=file]::file-selector-button { background: var(--raised); color: var(--text); }
+.secondary, .suggestion-grid button {
+  background: var(--raised); color: var(--text); border-color: var(--line);
+}
+.secondary:hover, .suggestion-grid button:hover { background: var(--soft); border-color: #71978d; }
+.text-button, .icon-button, .new-record, .citation-button { color: var(--accent); }
+.text-button:hover, .icon-button:hover, .new-record:hover { color: #c0eadb; background: var(--soft); }
+
+.brand > span:last-child, .welcome-story .eyebrow, .welcome-steps b,
+.privacy-note, .preview-check, .upload-symbol { color: var(--accent); }
+.brand-mark, .preview-icon, .file-icon, .onboarding-icon, .assistant-mark {
+  background: var(--soft); color: var(--accent); border-color: var(--line);
+}
+.demo-badge, .review-tag {
+  background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-line);
+}
+.connection, .app-footer, .eyebrow, .muted, .count-badge,
+.welcome-story > p, .welcome-preview p, .welcome-steps, .privacy-note span,
+.auth-footnote, .field-hint, .sidebar-caption, .record-select,
+.sidebar-note, .sidebar-note p, .sidebar-account div > span, .nav-count,
+.conversation-top, .history-select, .chat-welcome > p,
+.suggestion-grid button span, .composer-note, .rail-empty, .source-note,
+.upload-drop > span:not(.upload-symbol), .rail-document small, .answer-notes,
+.library-row p, .empty-note, .source-toolbar, .source-columns figcaption,
+.source-columns h3, .settings-row p, .speech-player { color: var(--muted); }
+.sidebar-note strong, .upload-drop strong, .settings-row a,
+.thinking-indicator, .processing-banner strong { color: var(--accent); }
+.connection.available i, .local-badge i, .chat-dot, .thinking-indicator span { background: #9bd4b6; }
+.connection.unavailable i { background: #e5a193; }
+.preview-check { border-color: #5b8174; }
+.avatar { background: #3c3b32; color: #ead4aa; }
+.record-select select, .history-select select { background: var(--well); color: var(--text); }
+.main-nav button { color: var(--muted); }
+.main-nav button:hover { background: var(--raised); }
+.main-nav button[aria-current=page] { background: var(--soft); color: #b7e4cf; }
+.local-badge { color: #b7ddc7; background: var(--soft); }
+.conversation-top, .composer-area, .source-note, .sidebar-note,
+.sidebar-account, .auth-footnote { border-color: var(--line); }
+.chat-scroll { position: relative; scrollbar-color: #526a73 transparent; }
+.chat-welcome h2, .message-text, .rail-document, .message blockquote p { color: var(--text); }
+.composer-area { background: #20303a; }
+.mode-switch button { color: var(--muted); }
+.mode-switch button[aria-pressed=true] { color: #bee8d4; background: var(--soft); }
+.language-select select { color: var(--muted); background: transparent; }
+.chat-composer { background: var(--well); border-color: #607880; }
+.chat-composer:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #a0d9c71a; }
+.chat-composer textarea { background: transparent; color: var(--text); }
+.chat-composer textarea::placeholder { color: #a8bac0; }
+.send-button { background: var(--green); }
+.upload-drop { background: var(--well); border-color: #647d82; }
+.rail-document { border-color: var(--line); }
+.rail-document:hover { background: var(--raised); }
+.message-avatar { background: var(--soft); color: var(--accent); }
+.message.user .message-avatar { background: #3c3b32; color: #ead4aa; }
+.message blockquote { background: var(--well); border-color: #81b6a1; }
+.message blockquote > span { color: var(--muted); }
+.citation-button { background: var(--soft); border-color: #527567; }
+.citation-button:hover { background: #35554b; }
+.error-banner, .warning-banner, .provider-warning {
+  background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-line);
+}
+.provider-warning { border-radius: 8px; padding: 9px 11px; margin: 8px 0; line-height: 1.7; }
+.processing-banner, .settings-notice { background: var(--soft); color: #c0dacb; border-color: var(--line); }
+.new-record-panel { border-color: var(--line); }
+.source-columns pre { background: var(--well); color: var(--text); border-color: var(--line); }
+.source-columns img { background: var(--well); }
+
+/* Dashboard and voice components use Tailwind utilities. */
+.workspace-main .bg-white { background: var(--surface); }
+.workspace-main .bg-slate-50 { background: var(--well); }
+.workspace-main .border, .workspace-main .border-b,
+.workspace-main .border-slate-200, .workspace-main .border-slate-300 { border-color: var(--line); }
+.workspace-main .divide-slate-200 > :not(:last-child) { border-color: var(--line); }
+.workspace-main .bg-amber-50 { background: var(--warning-bg); color: var(--warning-text); }
+.workspace-main .border-amber-300 { border-color: var(--warning-line); }
+.workspace-main svg[role=img] text { fill: var(--text); }
+.workspace-main svg[role=img] polyline { stroke: var(--accent); }
+.workspace-main svg[role=img] circle { fill: var(--accent); }

@@ -95,6 +95,23 @@ Record the error and run frontend unit tests separately. Playwright documents
 [browser installation](https://playwright.dev/docs/browsers) and
 [test configuration](https://playwright.dev/docs/test-configuration).
 
+Run separate Playwright invocations sequentially: they share the development
+server and artifact directories. For an explicitly authorized synthetic live
+browser check, start the private app from your normal Windows account, then:
+
+```powershell
+$env:CLEARREPORT_LIVE_E2E = '1'
+$env:CLEARREPORT_EXTERNAL_E2E = '1'
+npx playwright test local-prototype.spec.mjs --project=chromium
+Remove-Item Env:CLEARREPORT_LIVE_E2E
+Remove-Item Env:CLEARREPORT_EXTERNAL_E2E
+```
+
+Keep `PLAYWRIGHT_BROWSERS_PATH` set to the installed cache for that command.
+The external opt-in grants Groq consent only to its fresh fictional test record
+and requires the running server to return a cited Groq response. It does not
+enable providers or modify consent on existing patient records.
+
 ## Test commands
 
 See `README.md` for unit tests. Integration tests use only unique synthetic

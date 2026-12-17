@@ -154,7 +154,7 @@ it does not establish hardware or speech fidelity.
 
 ## Current engineering status
 
-- Backend + opt-in MongoDB/Celery integration: 172 tests passed.
+- Backend + opt-in MongoDB/Celery integration: 176 tests passed.
 - Ruff, `pip check`, frontend unit tests (30), production build, npm audit
   (zero findings), and Playwright (9 across Chromium/Firefox/WebKit) passed.
 - Lexical-only RAG was measured on 60 synthetic queries. BGE-M3 weights are
@@ -165,6 +165,9 @@ it does not establish hardware or speech fidelity.
 - Published provider flags remain off; synthetic-only mode is a hard gate.
   The owner's private installation now permits synthetic live Groq/Sarvam testing
   after record consent. Real patient data and clinical use remain blocked.
+- The interface uses a soft dark theme. The actual port-8000 server and an
+  explicitly consented browser flow now verify Groq connectivity; standalone
+  adapter tests alone do not prove that the running app can reach providers.
 
 See [`docs/release-readiness.md`](docs/release-readiness.md) for blockers and
 [`docs/evaluation-report.md`](docs/evaluation-report.md) for measurements. Passing

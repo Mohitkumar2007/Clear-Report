@@ -14,6 +14,13 @@ $uiError = Join-Path $logsDir 'ui-error.log'
 $apiUrl = 'http://127.0.0.1:8000'
 $uiUrl = if ($Command -eq 'dev') { 'http://127.0.0.1:5173' } else { $apiUrl }
 
+# A persistent service inherits its launcher's Windows security token. An
+# offline automation token can serve localhost while all provider calls fail.
+if ($Command -in @('start', 'dev', 'restart') -and
+    [Security.Principal.WindowsIdentity]::GetCurrent().Name -match '\\CodexSandboxOffline$') {
+    throw 'Start tools\run.exe from your normal Windows account. This offline automation account cannot run live external providers.'
+}
+
 function Get-Health([string]$Url) {
     try { return Invoke-RestMethod -Uri $Url -TimeoutSec 3 }
     catch { return $null }
@@ -48,7 +55,14 @@ function Stop-Tracked([int]$Id, [string]$ExpectedExecutable, [string]$ExpectedSt
         Write-Warning "PID $Id no longer matches this workspace; leaving it untouched."
         return
     }
-    Stop-Process -Id $Id -Force -ErrorAction SilentlyContinue
+    try {
+        Stop-Process -Id $Id -Force -ErrorAction Stop
+        if (-not $processInfo.WaitForExit(5000)) {
+            throw 'The tracked process did not exit.'
+        }
+    } catch {
+        throw 'Could not stop the tracked ClearReport process. Use the launcher from the Windows account that started it; process tracking has been retained.'
+    }
 }
 
 function Stop-App {

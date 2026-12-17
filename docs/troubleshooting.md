@@ -60,6 +60,20 @@ transcribe and mock TTS audio is silent by design.
 ## External provider unexpectedly unavailable
 
 This build is intentionally synthetic-only and mock-first. Missing provider
-requests are expected even if a key is set. Never toggle synthetic-only or
-privacy approval to work around it. Follow `provider-privacy-approval.md` and
-obtain separate review/authorization before any external processing.
+requests are expected unless explicit operator activation and record-specific
+consent are both present. Never toggle synthetic-only or privacy approval to
+work around a network error. Follow `private-live-deployment.md` for the
+authorized synthetic trial and its running-server check.
+
+If the UI says the AI service could not be reached even though a standalone
+provider test succeeded, verify how the server was launched. A Windows
+`CodexSandboxOffline` process can serve localhost while external connections
+fail. Start `tools\run.exe` from your normal Windows account; the launcher
+now blocks that offline startup path. No firewall or network security setting
+needs to be disabled. A normal API health result confirms local service
+availability, not Groq reachability.
+
+`backend/scripts/check_running_rag.py` explicitly tests the real server with
+fresh fabricated records and consent. It fails if the server returns local
+fallback instead of a cited Groq answer. Timeout, authentication, rate-limit,
+malformed-response and evidence-check failures have separate UI messages.

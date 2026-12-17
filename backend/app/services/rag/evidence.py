@@ -21,6 +21,7 @@ GRAMMAR = {
     "has", "have", "had", "of", "in", "on", "at", "for", "to", "from",
     "with", "and", "or", "it", "this", "that", "result", "reported", "shows",
     "showed", "measured", "value", "level", "as", "per", "patient", "your",
+    "report", "reports", "lists", "listed", "states", "stated", "records", "recorded",
 }
 NEGATION = {"no", "not", "without", "negative", "absent", "none", "denies", "denied"}
 MEDICATION_DIRECTION = re.compile(

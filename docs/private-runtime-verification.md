@@ -4,14 +4,15 @@ This is an engineering checkpoint, not clinical production approval.
 
 | Check | Exact result |
 | --- | --- |
-| Backend suite, opt-in existing MongoDB + Celery integrations | 172 passed |
+| Backend suite, opt-in existing MongoDB + Celery integrations | 176 passed |
 | Ruff | Passed |
 | Project virtual environment `pip check` | No broken requirements found |
 | Frontend unit tests | 30 passed |
 | TypeScript + Vite production build | Passed |
 | npm audit | 0 vulnerabilities |
 | Mocked Chromium/Firefox/WebKit regression | 9 passed |
-| Actual private runtime on port 8000, Patient + Clinician upload/conversation/source flow | 2 passed |
+| Actual private runtime on port 8000, Patient + Clinician flows | 2 passed; patient flow explicitly grants its test record consent and asserts a real Groq response |
+| Running server HTTP RAG check | Hemoglobin, glucose and spike questions: 3 HTTP 200 responses, each from Groq with a checked citation |
 | Publication inventory scan | Passed; real local key values and private artifacts excluded |
 | Real Groq report Q&A | Synthetic live request returned HTTP 200; deterministic evidence checks passed |
 | Real Sarvam TTS | Synthetic live request returned HTTP 200; 172,844 audio bytes in latest run |
@@ -81,3 +82,41 @@ quoted result. No patient's existing consent or messages were modified.
 Normality questions also retain the local reference-range/context limitation
 when Groq returns a valid literal result. After that final display adjustment,
 the 34 targeted provider, local-answer and consented-follow-up tests passed.
+
+## Running-server correction and dark interface
+
+A user's actual Groq connection failure exposed a gap in the earlier checks:
+the direct live ASGI smoke process could reach providers, while the persistent
+Uvicorn server inherited the `CodexSandboxOffline` Windows identity and could
+not. Earlier ASGI success did not prove the browser's server could reach Groq.
+The server was restarted from the normal Windows account. The launcher now
+rejects persistent startup/restart from that offline automation identity, and
+a failed process stop retains its tracking state.
+
+`backend/scripts/check_running_rag.py` exercises the actual loopback server,
+without ASGITransport, route mocking or direct provider invocation. It creates
+its own account, fictional PDF, patient record and Groq consent, waits for the
+real local worker, and requests hemoglobin, glucose and a spike follow-up.
+All three latest responses identified Groq and included checked citations;
+end-to-end times were 1,312.3 ms, 1,896.6 ms and 1,219.5 ms. Its own record and
+account were deleted. Metadata contains no report text, keys or transcripts.
+
+The explicit external Playwright opt-in also grants only its fresh fictional
+record consent and asserts the real browser response names Groq. It verifies
+the latest answer is inside the conversation viewport. New replies now scroll
+the conversation to the answer without moving page position or keyboard focus.
+Provider failures have a visible warning treatment rather than a muted success
+appearance. Plain report sentences are supported while changed values, units
+and unsupported normality classifications remain rejected.
+
+The default interface uses soft dark slate surfaces with mint accents across
+sign-in, conversation, reports, dashboards and settings. Visual checks covered
+the conversation, dashboard chart labels, desktop and mobile. Main text,
+secondary text, primary buttons and warning tokens have measured contrast
+ratios of at least 5.4:1 on their intended surfaces; this is not a full
+accessibility certification. Original document images are not recolored.
+
+An intermediate pair of browser runs was invalidated by concurrent use of the
+same Playwright artifacts directory and development server: trace files were
+removed while in use and the shared server stopped. The final suites were run
+sequentially. Those orchestration failures are not counted as passed checks.

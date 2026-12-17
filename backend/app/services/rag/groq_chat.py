@@ -66,6 +66,10 @@ The answer field MUST equal the claim texts joined with a single space, in
 their original order. Do not add an introduction, citation markers, conclusion
 or interpretation outside the claims. Every claim must be supported by its
 specific cited excerpt; do not combine unrelated measurements.
+Use short, complete sentences for supported report facts, for example that
+the report lists the requested test at its printed value and unit. Keep such
+presentation wording inside the cited claim. Do not add a normal/high/low
+classification unless the cited report explicitly states it.
 When a relevant result is available but a requested spike, cause or clinical
 classification is not stated in the excerpts, quote only that result as an
 answered claim. Do not assert a spike, infer a range, or infer fasting status.

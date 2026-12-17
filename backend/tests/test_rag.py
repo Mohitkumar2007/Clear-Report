@@ -115,6 +115,24 @@ def test_citation_validator_rejects_claim_without_its_own_citation():
         validate_answer(answer, [source])
 
 
+@pytest.mark.parametrize('text', [
+    'Your report lists hemoglobin at 13.4 g/dL.',
+    'Your report lists hemoglobin at 134 g/dL.',
+    'Your report lists hemoglobin at 13.4 mmol/L.',
+    'Your report lists hemoglobin as normal at 13.4 g/dL.',
+])
+def test_plain_report_sentences_do_not_allow_changed_values_units_or_classification(text):
+    source = {'_id': 's1', 'page_number': 1, 'exact_excerpt': 'Hemoglobin 13.4 g/dL'}
+    citation = Citation(source_id='s1', page=1)
+    answer = Answer(answer=text, status='answered', citations=[citation],
+                    claims=[{'text': text, 'citations': [citation]}])
+    if text == 'Your report lists hemoglobin at 13.4 g/dL.':
+        assert validate_answer(answer, [source]) == answer
+    else:
+        with pytest.raises(HTTPException):
+            validate_answer(answer, [source])
+
+
 def test_citation_validator_preserves_report_negation():
     source = {"_id": "s1", "page_number": 1, "exact_excerpt": "No glucose detected."}
     citation = Citation(source_id="s1", page=1)

@@ -66,6 +66,27 @@ test(`real local ${role} account, record, upload, extraction, search and source 
     await expect(page.locator('.message.assistant .message-text').last()).toContainText('comparable dated measurements');
     await expect(page.locator('.message.assistant')).toHaveCount(4);
     await expect(page.locator('.message.assistant blockquote').last()).toContainText('7.2 mmol/L');
+    // Explicit opt-in only: proves the browser's actual server reaches Groq.
+    // Consent applies solely to the test-created fictional patient record.
+    if (process.env.CLEARREPORT_EXTERNAL_E2E === '1' && role === 'patient') {
+      await page.getByRole('button', { name: 'Privacy & settings', exact: true }).click();
+      await page.getByRole('button', { name: 'Consent to optional Groq report Q&A' }).click();
+      await expect(page.getByRole('button', { name: 'Revoke external AI consent' })).toBeVisible();
+      await page.getByRole('button', { name: 'Conversation', exact: true }).click();
+      await page.getByLabel('Question', { exact: true }).fill('Find the hemoglobin result');
+      const responsePromise = page.waitForResponse(response =>
+        response.url().endsWith('/messages') && response.request().method() === 'POST');
+      await page.getByRole('button', { name: 'Ask about reports' }).click();
+      const response = await responsePromise;
+      expect(response.ok()).toBe(true);
+      expect((await response.json()).processing.provider).toBe('groq');
+      const assistant = page.locator('.message.assistant').last();
+      await expect(assistant).toContainText('13.4');
+      await expect(assistant).toContainText('g/dL');
+      await expect(assistant).toContainText('Groq response with checked source citations');
+      await expect(assistant.getByText('Groq response with checked source citations')).toBeInViewport();
+      await page.screenshot({ path: 'test-results/live-rag-dark.png', fullPage: true });
+    }
     await page.screenshot({ path: 'test-results/redesign-conversation.png', fullPage: true });
     await page.getByRole('button', { name: 'View cited page 1' }).last().click();
     await expect(page.getByRole('heading', { name: 'Source page 1', exact: true })).toBeVisible();

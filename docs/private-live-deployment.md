@@ -21,6 +21,12 @@ to install/build the frontend. Use `run.exe stop`, `restart`, `status` and `logs
 For source development only: stop the service, then `run.exe dev` starts Vite at
 5173. Existing MongoDB is reused; no Mongo server is installed or reconfigured.
 
+Start the launcher from your normal Windows account. A persistent process
+inherits the account's network restrictions. The launcher rejects startup from
+the offline automation account that previously allowed localhost access while
+blocking external provider connections. It does not change firewall settings
+or request administrator privileges. The UI uses a soft dark slate theme.
+
 The private runtime disables interactive API docs, checks the Host header, uses
 strict origin/CSRF/session checks, and adds CSP, no-frame and browser-permission
 headers. Upload/audio limits, private storage, rate limits, synthetic scope,
@@ -39,6 +45,21 @@ address or expose the port publicly. It is not an HTTPS/multi-user server profil
 
 This checks Mongo/schema, frontend build, credential presence and approval gates.
 It reports booleans, never secret values, and makes no provider calls.
+Consequently, readiness and configured-provider flags do not prove connectivity.
+
+To explicitly test the **running server** with a newly generated fictional PDF,
+its own temporary account/record and separate Groq consent:
+
+```powershell
+.\.venv\Scripts\python.exe backend/scripts/check_running_rag.py
+```
+
+This intentionally makes live synthetic Groq requests through port 8000, waits
+for the actual worker, requires every returned answer to identify Groq and carry
+citations, and removes its own test record and account. It never enables flags
+or grants consent to existing records. Output is metadata only; failure exits
+nonzero. The older ASGI smoke test below verifies adapters in its own process
+and cannot establish the persistent server's network access.
 
 ## Explicit activation on another installation
 

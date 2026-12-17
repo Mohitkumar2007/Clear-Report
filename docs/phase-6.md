@@ -94,3 +94,19 @@ concurrency and live Celery dispatch were not measured.
 These checks do not establish medical accuracy, clinical benefit or production
 readiness. External processing is disabled by default and synthetic-only mode
 is a hard setting. No Phase 7 or public deployment has started.
+
+## Private runtime and interface follow-up
+
+The persistent server's failed Groq connection was traced to its offline
+automation Windows account. It now runs from the normal Windows account, and
+the launcher blocks that offline startup path. A new explicit HTTP smoke test
+exercises the actual server with its own fabricated records and consent; three
+questions returned cited Groq answers. The real-browser opt-in also asserts a
+Groq response, rather than accepting a local fallback as proof of LLM access.
+
+The UI now has a soft dark theme, visible provider-failure notices and automatic
+conversation scrolling to new replies. Numerical, unit, citation and clinical
+interpretation safeguards remain active. Latest backend/integration: 176 passed;
+frontend unit: 30 passed; build, Ruff and pip check passed. Exact browser and
+live-check details are in `private-runtime-verification.md`. Outstanding BGE,
+extraction, human fidelity, clinical and independent approval gates remain open.
