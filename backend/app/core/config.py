@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     groq_chat_model: str = "openai/gpt-oss-120b"
     groq_chat_enabled: bool = False
+    groq_health_enabled: bool = False
     provider_privacy_approved: bool = False
     groq_vision_model: str = "qwen/qwen3.8-27b"
     sarvam_api_key: SecretStr = SecretStr("")
@@ -56,6 +57,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode='after')
     def live_processing_requirements(self):
+        if self.groq_health_enabled and not self.groq_chat_enabled:
+            raise ValueError('Public health explanations require the approved Groq configuration')
         enabled = self.groq_chat_enabled or self.sarvam_stt_enabled or self.sarvam_tts_enabled
         if enabled and not (self.provider_mode == 'live' and self.provider_privacy_approved
                             and self.external_synthetic_testing_enabled):

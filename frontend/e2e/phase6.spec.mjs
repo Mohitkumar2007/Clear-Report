@@ -164,6 +164,52 @@ test('microphone denial keeps the text fallback usable', async ({ page }) => {
   await expect(page.getByLabel('Editable transcript')).toBeVisible();
 });
 
+test('public health information has separate consent, citations and responsive layout', async ({ page }) => {
+  await installSyntheticApi(page);
+  let granted = false;
+  let requests = 0;
+  const source = { id:'glucose', title:'Blood glucose', question:'What is blood glucose?', url:'https://medlineplus.gov/bloodglucose.html', publisher:'MedlinePlus', snapshot_date:'2026-12-18' };
+  await page.route('**/health-information*', async route => {
+    const request = route.request();
+    const consent = () => ({granted, policy_version:'synthetic-policy', can_manage:true, external_processing_enabled:true});
+    const json = body => route.fulfill({status:200, contentType:'application/json', body:JSON.stringify(body)});
+    if (request.url().endsWith('/consent')) {
+      granted = request.method() === 'POST';
+      return granted ? json(consent()) : route.fulfill({status:204});
+    }
+    if (request.method() === 'POST') {
+      requests++;
+      expect(request.postDataJSON()).toEqual({topic_id:'glucose'});
+      return json({kind:'general_health', topic_id:'glucose', question:source.question, processing:'groq', source,
+        paragraphs:[{text:'Synthetic public-source explanation for the browser test.',passage_id:0}], notice:'General education only.'});
+    }
+    return json({topics:[source], consent:consent(), attribution:'Source: MedlinePlus, National Library of Medicine.', sources_current:true});
+  });
+  // Match consent's extra path segment as well as the library route.
+  await page.route('**/health-information/consent', async route => {
+    granted = route.request().method() === 'POST';
+    if (!granted) return route.fulfill({status:204});
+    return route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({granted,policy_version:'synthetic-policy',can_manage:true,external_processing_enabled:true})});
+  });
+  await signInAndSelectPatient(page);
+  await page.getByRole('button',{name:'Health information',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Explain with Groq'})).toBeDisabled();
+  expect(requests).toBe(0);
+  await page.getByRole('button',{name:'Consent to Groq general health'}).click();
+  await page.getByRole('button',{name:'Explain with Groq'}).click();
+  await expect(page.getByText('Synthetic public-source explanation for the browser test.')).toBeVisible();
+  await expect(page.getByRole('link',{name:/source passage 1/})).toHaveAttribute('href',source.url);
+  expect(requests).toBe(1);
+  await page.screenshot({path:'test-results/public-health-desktop.png',fullPage:true});
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.getByRole('button',{name:'Revoke general-health consent'})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  await page.screenshot({path:'test-results/public-health-mobile.png',fullPage:true});
+  await page.getByRole('button',{name:'Revoke general-health consent'}).click();
+  await expect(page.getByRole('button',{name:'Explain with Groq'})).toBeDisabled();
+  await expect(page.getByText('Synthetic public-source explanation for the browser test.')).toHaveCount(0);
+});
+
 test('clinician receives a role-specific dashboard for an authorized synthetic record', async ({ page }) => {
   await installSyntheticApi(page, 'clinician');
   await signInAndSelectPatient(page);

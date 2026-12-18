@@ -190,7 +190,10 @@ it('loads scoped conversation history and opens the answer citation source', asy
   expect(await screen.findByText('Synthetic evidence excerpt')).toBeInTheDocument();
 });
 
-it('completes a mocked voice question through transcript confirmation, RAG and prepared speech', async () => {
+it.each([{speechMode:'mocked',blocked:false},{speechMode:'sarvam',blocked:false},{speechMode:'sarvam',blocked:true}])('completes a mocked voice flow with $speechMode and autoplay blocked=$blocked', async ({speechMode,blocked}) => {
+  const play=vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();
+  if (blocked) play.mockRejectedValueOnce(new DOMException('Blocked', 'NotAllowedError'));
+  vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
   vi.mocked(api).mockImplementation(async (path, options) => {
     if (path === '/auth/login') return { csrf_token: 'synthetic-csrf' };
     if (path === '/me') return { id: 'u', role: 'patient' };
@@ -208,7 +211,7 @@ it('completes a mocked voice question through transcript confirmation, RAG and p
     };
     return undefined;
   });
-  const fetchMock = vi.fn(async () => ({ ok:true, blob:async()=>new Blob(['synthetic mock audio'],{type:'audio/wav'}) } as Response));
+  const fetchMock = vi.fn(async () => ({ ok:true, headers:new Headers({'X-Speech-Mode':speechMode}), blob:async()=>new Blob(['synthetic mock audio'],{type:'audio/wav'}) } as Response));
   vi.stubGlobal('fetch', fetchMock);
   vi.stubGlobal('URL', { ...URL, createObjectURL:vi.fn(()=>'blob:synthetic-tts'), revokeObjectURL:vi.fn() });
   vi.stubGlobal('AudioContext', class { decodeAudioData=async()=>({numberOfChannels:1,length:1,sampleRate:16000,getChannelData:()=>new Float32Array([0])}); close=vi.fn(); });
@@ -238,10 +241,12 @@ it('completes a mocked voice question through transcript confirmation, RAG and p
   expect(vi.mocked(api).mock.calls.filter(([path])=>path==='/conversations/synthetic-conversation/messages')).toHaveLength(1);
   expect(JSON.parse(String(chatCall?.[1]?.body))).toMatchObject({question:'Synthetic question: glucose was 7.2 mmol/L?',language:'kn-IN'});
   expect(await screen.findByLabelText('Synthesized assistant audio')).toBeInTheDocument();
+  expect(screen.getByText(speechMode === 'sarvam' ? 'Sarvam voice reply' : 'Mock audio · silent test clip')).toBeInTheDocument();
+  await waitFor(()=>expect(play).toHaveBeenCalledOnce());
+  if (blocked) expect(await screen.findByText(/Automatic playback was blocked/)).toBeInTheDocument();
+  play.mockClear();
   expect(screen.getByRole('button',{name:'Text conversation'})).toBeInTheDocument();
   const player=screen.getByLabelText('Synthesized assistant audio').querySelector('audio')!;
-  const play=vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();
-  vi.spyOn(HTMLMediaElement.prototype,'pause').mockImplementation(()=>{});
   fireEvent.click(screen.getByRole('button',{name:'Play'}));
   expect(play).toHaveBeenCalledOnce();
   fireEvent.play(player);

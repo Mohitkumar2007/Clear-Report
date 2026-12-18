@@ -4,6 +4,13 @@
 Phase 6 acceptance remains open. No clinical, provider or production approval is
 implied.** Synthetic records only. No public deployment or live provider calls.
 
+The owner subsequently authorized private synthetic live-provider trials.
+The 18 December [general health information increment](public-health-information.md)
+adds a separate, consent-gated public-source library: 198 backend tests, 38
+frontend tests and 12 mocked browser tests passed. An actual-HTTP Groq check
+with public passages succeeded. This does not close the remaining clinical,
+retrieval, extraction or speech-fidelity gates.
+
 The later [prototype workspace repair](prototype-workspace.md) simplifies the
 UI and adds opt-in local job processing and a literal text-search fallback.
 The latest backend suite is 132 passed. The historical benchmark and evaluations

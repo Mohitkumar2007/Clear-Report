@@ -1,5 +1,10 @@
 # ClearReport
 
+**New: general health information.** Open **Health information** in the private
+workspace to explore six attributed MedlinePlus topics with optional Groq
+passage selection. It has separate revocable consent and sends no uploaded
+reports or conversation history. See [usage, source provenance and limits](docs/public-health-information.md).
+
 **Current private Windows launcher:** run `tools\run.exe`, then open
 **http://127.0.0.1:8000**. It serves the built UI and API together. See
 [private runtime and live-provider setup](docs/private-live-deployment.md) for

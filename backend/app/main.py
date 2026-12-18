@@ -15,6 +15,7 @@ from app.api.v1.consents import router as consents_router
 from app.api.v1.conversations import router as conversations_router
 from app.api.v1.dashboards import router as dashboards_router
 from app.api.v1.documents import router as documents_router
+from app.api.v1.health_information import router as health_information_router
 from app.api.v1.speech import router as speech_router
 from app.core.config import ROOT, Settings
 from app.db.bootstrap import schema_ready
@@ -59,6 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(consents_router)
     app.include_router(dashboards_router)
     app.include_router(speech_router)
+    app.include_router(health_information_router)
     app.add_middleware(
         CORSMiddleware, allow_origins=config.allowed_origins,
         allow_credentials=True, allow_methods=["GET", "POST", "DELETE"],

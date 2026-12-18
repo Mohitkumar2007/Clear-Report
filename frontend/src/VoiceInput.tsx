@@ -74,7 +74,7 @@ export function VoiceInput({ onUseTranscript, onTranscribe, externalEnabled, con
         const clip = new Blob(chunks.current, { type: instance.mimeType || 'audio/webm' });
         if (clip.size) { const url=URL.createObjectURL(clip); previewUrlRef.current=url; setPreviewUrl(url); setAudioBlob(clip); }
         release();
-        setStatus('Recording stopped. Audio remains local and was not uploaded. Enter or correct the transcript below.');
+        setStatus('Recording stopped. Choose Transcribe audio, then review the words and select Confirm transcript and ask. Audio stays local until you request transcription.');
       };
       instance.start();
       setRecording(true);
@@ -148,12 +148,13 @@ export function VoiceInput({ onUseTranscript, onTranscribe, externalEnabled, con
   }
 
   return <section className="mt-3 rounded border border-slate-300 bg-slate-50 p-3" aria-label="Optional local voice input">
-    <h5 className="font-medium">Optional voice input</h5>
+    <h5 className="font-medium">Voice conversation</h5><p className="mt-1 text-sm">Record, transcribe, then confirm your question. The answer will play aloud when ready; if playback is blocked, press Play.</p>
     <p className="mt-1 text-sm">Microphone access starts only when requested. Recording is limited to 30 seconds. Audio is sent only to the authenticated backend after you request transcription; Sarvam processing is currently {externalEnabled ? 'enabled' : 'disabled (mock mode)'}. Review or correct the transcript before submitting a report question.</p>
     <p role="status" className="mt-2 text-sm">{recording ? 'Recording' : transcribing ? 'Transcribing' : thinking ? 'Thinking' : speaking ? 'Speaking' : status}</p>
     {!recording ? <button type="button" className="mt-2" disabled={transcribing || thinking} onClick={() => void start()}>Start microphone recording</button> : <><button type="button" className="mt-2" onClick={stop}>Stop recording</button><button type="button" className="ml-2 mt-2" onClick={cancelRecording}>Cancel recording</button></>}
     {previewUrl && <div className="mt-2"><audio controls src={previewUrl}>Audio preview unavailable in this browser.</audio><button type="button" className="ml-3 underline" onClick={discard}>Discard local audio</button></div>}
     <div className="mt-3 flex flex-wrap items-center gap-2"><label>Spoken language<select className="ml-2 rounded border p-1" value={language} onChange={event=>setLanguage(event.target.value as typeof language)}><option value="en-IN">English</option><option value="kn-IN">Kannada</option><option value="hi-IN">Hindi</option></select></label><button type="button" disabled={!audioBlob || transcribing || (externalEnabled && !consentGranted)} onClick={()=>void transcribe()}>{transcribing ? 'Transcribing…' : status.startsWith('Transcription failed') ? 'Retry transcription' : 'Transcribe audio'}</button>{transcribing && <button type="button" onClick={cancelTranscription}>Cancel transcription</button>}</div>
+    {externalEnabled && !consentGranted && <p role="status" className="mt-2 text-sm">Speech recognition needs separate Sarvam STT consent for this record. Open Privacy & processing to review it.</p>}
     <label className="mt-3 block">Editable transcript<textarea value={transcript} onChange={event => setTranscript(event.target.value)} maxLength={2000} rows={3} className="mt-1 w-full rounded border p-2" placeholder="Type or correct what you heard; check names, numbers and units." /></label>
     <button type="button" className="mt-2" disabled={!transcript.trim() || thinking} onClick={() => void onUseTranscript(transcript.trim(), language)}>{thinking ? 'Thinking…' : 'Confirm transcript and ask'}</button>
   </section>;

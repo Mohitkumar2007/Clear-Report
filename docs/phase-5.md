@@ -228,3 +228,26 @@ records were deleted. No genuine transcription accuracy, pronunciation,
 multilingual speech fidelity or real microphone compatibility is established.
 Phase 5 acceptance remains open. See `private-runtime-verification.md` and
 `private-live-deployment.md` for exact current results and restrictions.
+
+## Confirmed transcript to spoken reply - 18 December 2026
+
+Voice mode now attempts playback when the confirmed question has received an
+answer and the existing authorized synthesis endpoint returns audio. The
+transcript still requires explicit confirmation. A browser autoplay rejection
+leaves the audio available with a clear instruction to press Play. Manual audio
+preparation in text mode does not start playback automatically.
+
+The player distinguishes Sarvam speech from silent mock audio using the backend
+response header. The capture panel explains the record/transcribe/confirm flow
+and missing STT consent; the privacy shortcut also appears for missing speech
+consent. Changing conversation mode invalidates pending speech responses, and
+stale synthesis failures no longer overwrite the current conversation state.
+Provider authorization, source validation, separate STT/TTS consent and the
+synthetic-only restriction remain enforced by the existing backend.
+
+Frontend verification: 32 tests passed, including simulated Sarvam and mock
+response headers, automatic playback, blocked-autoplay fallback, explicit
+transcript confirmation and playback controls. The production build passed.
+All nine mocked browser tests passed across Chromium, Firefox and WebKit.
+These automated checks use mocked audio/providers and do not measure real
+microphone compatibility, pronunciation or medical accuracy.

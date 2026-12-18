@@ -1,5 +1,12 @@
 # Phase gates and implementation strategy
 
+The owner-requested 18 December general-health increment is documented in
+[public health information](public-health-information.md). It adds a separate
+six-topic public-source library with Groq passage selection and a new consent
+purpose. Public education is not inserted into patient evidence or the
+clinically reviewed knowledge collection. Existing phase acceptance gates
+remain open; published external-provider defaults remain disabled.
+
 ## Specification and inspected baseline
 
 The only original repository file was `ClearReport_Project_Plan.md` (v1.1,

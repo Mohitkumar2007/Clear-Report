@@ -1,4 +1,28 @@
 /* Soft slate surfaces, mint accents and readable source text. */
+.health-library { display: grid; gap: 22px; }
+.health-intro { display: flex; align-items: flex-start; gap: 18px; max-width: 850px; }
+.health-intro h2 { font-size: clamp(21px, 2.4vw, 29px); margin: 9px 0; }
+.health-intro p, .health-consent p { color: var(--muted); line-height: 1.65; font-size: 13px; }
+.health-symbol { display: grid; place-items: center; padding: 16px; border-radius: 18px; color: var(--accent); background: var(--soft); }
+.health-consent { display: flex; gap: 20px; align-items: center; justify-content: space-between; padding: 18px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.health-consent button { flex-shrink: 0; }
+.health-consent strong { font-size: 14px; }
+.health-columns { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.6fr); gap: 22px; align-items: start; }
+.health-topics, .health-explanation { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+.health-topic-list { display: grid; gap: 9px; margin: 20px 0; }
+.health-topic { text-align: left; justify-content: start; background: var(--well); color: var(--text); border: 1px solid var(--line); font-size: 13px; padding: 14px 12px; }
+.health-topic span:first-of-type { flex: 1; }
+.health-topic[aria-pressed=true] { border-color: var(--accent); background: var(--soft); color: var(--accent); }
+.health-topics>.muted { font-size: 12px; }
+.health-explanation h3 { margin: 16px 0 20px; font-size: 23px; line-height: 1.4; }
+.health-answer { margin-top: 20px; }
+.health-answer>p { font-size: 12px; }
+.health-answer blockquote { margin: 20px 0; padding: 4px 0 4px 16px; border-left: 2px solid var(--accent); line-height: 1.8; font-size: 15px; }
+.health-answer a, .health-source a { display: inline-block; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font-size: 12px; margin-top: 9px; }
+.health-notice { background: var(--well); padding: 14px; border-radius: 8px; color: var(--muted); }
+.health-source { margin-top: 25px; border-top: 1px solid var(--line); padding-top: 12px; color: var(--muted); font-size: 11px; line-height: 1.8; }
+@media(max-width: 1050px) { .health-columns { grid-template-columns: 1fr; } .health-consent { align-items: flex-start; flex-direction: column; } }
+@media(max-width: 600px) { .health-intro { gap: 12px; } .health-symbol { padding: 10px; } .health-topics, .health-explanation { padding: 16px; } }
 :root {
   color-scheme: dark;
   --canvas: #18232b;
